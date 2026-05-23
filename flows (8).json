@@ -1,0 +1,411 @@
+[
+    {
+        "id": "1fa333439a3e3f2d",
+        "type": "tab",
+        "label": "Exercise 7",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "4aa030f79853b923",
+        "type": "inject",
+        "z": "1fa333439a3e3f2d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{  \"device_id\": \"GATEWAY_01\",  \"battery\": 85,  \"status\": \"active\",  \"sensors_attached\": [\"temperature\", \"humidity\", \"soil_moisture\"],  \"active_warnings\": [    {\"code\": 102, \"severity\": \"low\"},    {\"code\": 505, \"severity\": \"critical\"}  ],  \"transmission_count\": 100 }",
+        "payloadType": "json",
+        "x": 150,
+        "y": 60,
+        "wires": [
+            [
+                "b0adf650b6613140"
+            ]
+        ]
+    },
+    {
+        "id": "b0adf650b6613140",
+        "type": "mongodb4",
+        "z": "1fa333439a3e3f2d",
+        "clientNode": "1867026ac9673730",
+        "mode": "collection",
+        "collection": "devices",
+        "operation": "insertOne",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 320,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1d81a63f2dad55f9",
+        "type": "inject",
+        "z": "1fa333439a3e3f2d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 140,
+        "wires": [
+            [
+                "82c1259180edfeca"
+            ]
+        ]
+    },
+    {
+        "id": "82c1259180edfeca",
+        "type": "function",
+        "z": "1fa333439a3e3f2d",
+        "name": "function 4",
+        "func": "msg.payload = {\n \"battery\": { \"$gte\": 20, \"$lt\": 90 },\n \"status\": { \"$ne\": \"maintenance\" }\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 140,
+        "wires": [
+            [
+                "603448ea36293d4b"
+            ]
+        ]
+    },
+    {
+        "id": "603448ea36293d4b",
+        "type": "mongodb4",
+        "z": "1fa333439a3e3f2d",
+        "clientNode": "1867026ac9673730",
+        "mode": "collection",
+        "collection": "devices",
+        "operation": "find",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 450,
+        "y": 140,
+        "wires": [
+            [
+                "1e2680229f1cdd90"
+            ]
+        ]
+    },
+    {
+        "id": "1e2680229f1cdd90",
+        "type": "debug",
+        "z": "1fa333439a3e3f2d",
+        "name": "debug 6",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "22b77ec344be2956",
+        "type": "inject",
+        "z": "1fa333439a3e3f2d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 260,
+        "wires": [
+            [
+                "82cd17a241b77c2e"
+            ]
+        ]
+    },
+    {
+        "id": "82cd17a241b77c2e",
+        "type": "function",
+        "z": "1fa333439a3e3f2d",
+        "name": "function 5",
+        "func": "var filter = { \"device_id\": \"GATEWAY_01\" };\n\nvar update = {\n \"$set\": { \"battery\": 82 },\n \"$inc\": { \"transmission_count\": 1 }\n};\n\nmsg.payload = [filter, update];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 260,
+        "wires": [
+            [
+                "d996ecf2ce65a39c"
+            ]
+        ]
+    },
+    {
+        "id": "d996ecf2ce65a39c",
+        "type": "mongodb4",
+        "z": "1fa333439a3e3f2d",
+        "clientNode": "1867026ac9673730",
+        "mode": "collection",
+        "collection": "devices",
+        "operation": "updateOne",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 450,
+        "y": 260,
+        "wires": [
+            [
+                "b15a873085251292"
+            ]
+        ]
+    },
+    {
+        "id": "b15a873085251292",
+        "type": "debug",
+        "z": "1fa333439a3e3f2d",
+        "name": "debug 7",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "9032321bd954975d",
+        "type": "inject",
+        "z": "1fa333439a3e3f2d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 360,
+        "wires": [
+            [
+                "214d0399d43a8e09"
+            ]
+        ]
+    },
+    {
+        "id": "214d0399d43a8e09",
+        "type": "function",
+        "z": "1fa333439a3e3f2d",
+        "name": "function 6",
+        "func": "var filter = { \"device_id\": \"GATEWAY_01\" };\n\nvar update = {\n \"$addToSet\": { \"sensors_attached\": \"light_level\" },\n \"$pull\": { \"active_warnings\": { \"code\": 102 } }\n};\n\nmsg.payload = [filter, update];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 360,
+        "wires": [
+            [
+                "3118a5868c288214"
+            ]
+        ]
+    },
+    {
+        "id": "3118a5868c288214",
+        "type": "mongodb4",
+        "z": "1fa333439a3e3f2d",
+        "clientNode": "1867026ac9673730",
+        "mode": "collection",
+        "collection": "devices",
+        "operation": "updateOne",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 450,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "25e6b5f9961b01b0",
+        "type": "inject",
+        "z": "1fa333439a3e3f2d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 440,
+        "wires": [
+            [
+                "22773a7c5cf31669"
+            ]
+        ]
+    },
+    {
+        "id": "22773a7c5cf31669",
+        "type": "function",
+        "z": "1fa333439a3e3f2d",
+        "name": "function 7",
+        "func": "msg.payload = {\n \"active_warnings\": {\n   \"$elemMatch\": {\n     \"code\": { \"$gt\": 500 },\n     \"severity\": \"critical\"\n   }\n }\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 440,
+        "wires": [
+            [
+                "ce53dff5c3facc60"
+            ]
+        ]
+    },
+    {
+        "id": "ce53dff5c3facc60",
+        "type": "mongodb4",
+        "z": "1fa333439a3e3f2d",
+        "clientNode": "1867026ac9673730",
+        "mode": "collection",
+        "collection": "devices",
+        "operation": "find",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 430,
+        "y": 440,
+        "wires": [
+            [
+                "e2974c03e4c0d7ee"
+            ]
+        ]
+    },
+    {
+        "id": "e2974c03e4c0d7ee",
+        "type": "debug",
+        "z": "1fa333439a3e3f2d",
+        "name": "debug 8",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "1867026ac9673730",
+        "type": "mongodb4-client",
+        "name": "",
+        "protocol": "mongodb",
+        "hostname": "",
+        "port": "",
+        "dbName": "smart_campus",
+        "appName": "",
+        "authSource": "",
+        "authMechanism": "DEFAULT",
+        "tls": false,
+        "tlsCAFile": "",
+        "tlsCertificateKeyFile": "",
+        "tlsInsecure": false,
+        "connectTimeoutMS": "30000",
+        "socketTimeoutMS": "0",
+        "minPoolSize": "0",
+        "maxPoolSize": "100",
+        "maxIdleTimeMS": "0",
+        "uri": "mongodb://host.docker.internal:27017",
+        "advanced": "{}",
+        "uriTabActive": "tab-uri-advanced"
+    },
+    {
+        "id": "fbafba0af5be2939",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-mongodb4": "3.4.0"
+        }
+    }
+]
